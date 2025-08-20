@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ticketdb
+    ports:
+      - "3306:3306"
+
+  redis:
+    image: redis:7.2
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  flowable:
+    image: flowable/all-in-one:6.5.0
+    container_name: flowable
+    restart: always
+    ports:
+      - "8082:8080"
+
+  ticket-service:
+    build: ../../apps/ticket-service
+    container_name: ticket-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+      - redis
+
+  agent-service:
+    build: ../../apps/agent-service
+    container_name: agent-service
+    ports:
+      - "5000:5000"
