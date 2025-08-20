@@ -34,8 +34,20 @@ services:
       - mysql
       - redis
 
+  tool-gateway:
+    build: ../../apps/tool-gateway
+    container_name: tool-gateway
+    ports:
+      - "8081:8081"
+
   agent-service:
     build: ../../apps/agent-service
     container_name: agent-service
+    environment:
+      TICKET_SERVICE_URL: http://ticket-service:8080
+      TOOL_GATEWAY_URL: http://tool-gateway:8081
     ports:
       - "5000:5000"
+    depends_on:
+      - ticket-service
+      - tool-gateway

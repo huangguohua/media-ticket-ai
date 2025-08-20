@@ -1,4 +1,9 @@
-FROM amazoncorretto:21-alpine
+FROM maven:3.9-amazoncorretto-21 AS build
 WORKDIR /app
 COPY . .
-CMD ["java", "-version"]
+RUN mvn clean package -DskipTests
+
+FROM amazoncorretto:21-alpine
+WORKDIR /app
+COPY --from=build /app/target/tool-gateway.jar app.jar
+ENTRYPOINT ["java","-jar","/app/app.jar"]
